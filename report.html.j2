@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo FIM - {{ host }} - {{ finished }}</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#222;background:#fafafa}
+  h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:2px solid #ddd;padding-bottom:4px}
+  .meta td{padding:2px 14px 2px 0;vertical-align:top}
+  .ok{color:#0a7d32;font-weight:600}.bad{color:#b00020;font-weight:700}
+  table.grid{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+  table.grid th,table.grid td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+  table.grid th{background:#f0f0f0}
+  td.hash,td.acl{font-family:Consolas,monospace;font-size:11px;word-break:break-all;max-width:260px}
+  .sev{font-weight:700;text-align:center}
+  .CRITICAL,.HIGH{background:#f8c9c9}.MEDIUM{background:#ffd9a8}.LOW{background:#fff3b0}
+  .stats{display:flex;gap:12px;flex-wrap:wrap}
+  .card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px 18px;min-width:120px}
+  .card b{display:block;font-size:22px}
+</style>
+</head>
+<body>
+<h1>Báo cáo giám sát toàn vẹn tệp</h1>
+<div>Máy: <b>{{ host }}</b></div>
+
+<h2>1. Tổng quan</h2>
+<table class="meta">
+  <tr><td>Bắt đầu</td><td>{{ started }}</td></tr>
+  <tr><td>Kết thúc</td><td>{{ finished }}</td></tr>
+  <tr><td>Thư mục giám sát</td><td>{% for p in watch_paths %}{{ p }}<br>{% endfor %}</td></tr>
+  <tr><td>Tổng số tệp</td><td>{{ total_files }}</td></tr>
+  <tr><td>Tổng số thay đổi</td><td>{{ total_changes }}</td></tr>
+</table>
+
+<h2>2. Trạng thái toàn vẹn của baseline</h2>
+{% if baseline_ok %}
+  <p class="ok">HMAC hợp lệ — baseline không bị can thiệp.</p>
+{% else %}
+  <p class="bad">CRITICAL: HMAC không khớp — baseline đã bị can thiệp, không dùng để so sánh.</p>
+{% endif %}
+
+<h2>3. Thống kê theo loại thay đổi</h2>
+<div class="stats">
+{% for t in ["ADDED","MODIFIED","DELETED","PERM_CHANGED"] %}
+  <div class="card">{{ t }}<b>{{ by_type.get(t, 0) }}</b></div>
+{% endfor %}
+</div>
+
+<h2>4. Chi tiết thay đổi</h2>
+{% if rows %}
+<table class="grid">
+  <tr><th>Mức độ</th><th>Loại</th><th>Đường dẫn</th><th>Hash cũ</th><th>Hash mới</th>
+      <th>ACL cũ</th><th>ACL mới</th><th>Thời gian</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="sev {{ r.severity }}">{{ r.severity }}</td>
+    <td>{{ r.type }}</td>
+    <td>{{ r.path }}</td>
+    <td class="hash">{{ r.old_hash }}</td>
+    <td class="hash">{{ r.new_hash }}</td>
+    <td class="acl">{{ r.old_acl }}</td>
+    <td class="acl">{{ r.new_acl }}</td>
+    <td>{{ r.time }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Không phát hiện thay đổi nào.</p>
+{% endif %}
+</body>
+</html>

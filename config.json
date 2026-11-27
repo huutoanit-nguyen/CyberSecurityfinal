@@ -1,0 +1,13 @@
+{
+  "watch_paths": ["C:\\inetpub\\wwwroot", "C:\\Windows\\System32\\drivers\\etc"],
+  "exclude": ["*.log", "*.tmp", "Thumbs.db"],
+  "baseline_dir": "data",
+  "report_dir": "reports",
+  "log_file": "fim.log",
+  "scan_mode": "strict",
+  "scan_interval_sec": 3600,
+  "debounce_sec": 0.8,
+  "alert_min_interval_sec": 10,
+  "high_patterns": ["*\\windows\\system32\\*", "*\\drivers\\etc\\hosts"],
+  "low_patterns": ["*\\temp\\*"]
+}
